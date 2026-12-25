@@ -24,7 +24,7 @@ struct Lexer {
 
     TokenType lex_identifier();
     TokenType lex_number();
-    std::optional<TokenType> lex_string(); // empty if the string is unterminated
+    std::optional<TokenType> lex_string();
     std::vector<TokenType> tokenize();
 };
 

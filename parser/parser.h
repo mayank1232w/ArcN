@@ -17,7 +17,7 @@ struct Parser {
     [[nodiscard]] const TokenType& peek() const;
     [[nodiscard]] bool match(Token t) const;
     void advance();
-    void expect(Token type, const std::string& what); // consumes the token, throws if it doesn't match
+    void expect(Token type, const std::string& what);
 
     Expr parsePrimary();
     Expr parseTerm();
