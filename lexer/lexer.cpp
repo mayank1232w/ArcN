@@ -51,6 +51,10 @@ TokenType Lexer::lex_identifier() {
         value += consume();
     }
 
+    if (value == "let") {
+        return create_simple_token(Token::TT_LET, value);
+    }
+
     return create_simple_token(Token::TT_IDENTIFIER, value);
 }
 

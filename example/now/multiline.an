@@ -2,4 +2,4 @@ total(
     price * count,
     shipping(weight, distance),
     (price * count) * tax_rate
-)
+);

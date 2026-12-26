@@ -5,7 +5,7 @@
 #include "parser/parser.h"
 
 int main(const int argc, char** argv) {
-    Lexer lexer(argc > 1 ? argv[1] : ARCN_SOURCE_DIR "/example/next/03_comparisons.an");
+    Lexer lexer(argc > 1 ? argv[1] : ARCN_SOURCE_DIR "/example/next/06_blocks.an");
     const std::vector<TokenType> tokens = lexer.tokenize();
 
 
@@ -14,10 +14,9 @@ int main(const int argc, char** argv) {
     }
 
     try {
-        Parser parser(tokens);
-        const Expr e = parser.parseExpression();
-        parser.expect(Token::TT_EOF, "end of file");
-        print_parser(e);
+        for (Parser parser(tokens); const Stmt& stmt : parser.parseProgram()) {
+            print_stmt(stmt);
+        }
     } catch (const std::exception& error) {
         std::cerr << "Error: " << error.what() << std::endl;
         return 1;

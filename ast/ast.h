@@ -15,6 +15,7 @@
 #include "../lexer/token.h"
 
 struct Expr;
+struct Stmt;
 
 struct NumericLiteral {
     std::variant<int, double> value;
@@ -44,14 +45,43 @@ struct StringLiteral {
     std::string value;
 };
 
+struct BlockExpr {
+    std::vector<Stmt> stmts;
+    std::optional<std::unique_ptr<Expr>> expr;
+};
+
 struct Expr {
     std::variant<NumericLiteral,
                 VariableExpr,
                 BinaryExpr,
                 CallExpr,
                 UnaryExpr,
-                StringLiteral> node;
+                StringLiteral,
+                BlockExpr> node;
 };
+
+struct LetStmt {
+    std::string name;
+    std::optional<std::string> type = std::nullopt;
+    Expr expr;
+};
+
+struct ExprStmt {
+    Expr expr;
+};
+
+struct AssignStmt {
+    std::string name;
+    Expr expr;
+};
+
+struct Stmt {
+    std::variant<LetStmt,
+                ExprStmt,
+                AssignStmt> node;
+};
+
+inline void print_stmt(const Stmt& stmt, int depth = 0);
 
 inline void print_parser(const Expr& expr, const int depth = 0) {
     std::cout << std::string(depth * 2, ' ');
@@ -84,8 +114,37 @@ inline void print_parser(const Expr& expr, const int depth = 0) {
         else if constexpr (std::is_same_v<T, StringLiteral>) {
             std::cout << "String \"" << arg.value << "\"\n";
         }
+        else if constexpr (std::is_same_v<T, BlockExpr>) {
+            std::cout << "Block\n";
+            for (const Stmt& s : arg.stmts) {
+                print_stmt(s, depth + 1);
+            }
+            if (arg.expr && *arg.expr) {
+                std::cout << std::string((depth + 1) * 2, ' ') << "Result\n";
+                print_parser(**arg.expr, depth + 2);
+            }
+        }
     }, expr.node);
 }
+
+inline void print_stmt(const Stmt& stmt, const int depth) {
+    std::visit([depth]<typename T>(const T& s) {
+        const std::string pad(depth * 2, ' ');
+        if constexpr (std::is_same_v<T, LetStmt>) {
+            std::cout << pad << "Let " << s.name;
+            if (s.type) std::cout << " : " << *s.type;
+            std::cout << '\n';
+        }
+        else if constexpr (std::is_same_v<T, ExprStmt>) {
+            std::cout << pad << "Expression\n";
+        }
+        else if constexpr (std::is_same_v<T, AssignStmt>) {
+            std::cout << pad << "Assign " << s.name << '\n';
+        }
+        print_parser(s.expr, depth + 1);
+    }, stmt.node);
+}
+
 
 int lookup(std::string name);
 

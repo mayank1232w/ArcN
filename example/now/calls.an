@@ -1,1 +1,1 @@
-print(add(12, 12) + x)
+print(add(12, 12) + x);

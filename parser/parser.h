@@ -28,6 +28,18 @@ struct Parser {
     Expr parseEquality();
 
     Expr parseExpression();
+
+    Stmt parseLet();
+
+    Stmt parseStatement();
+
+    std::vector<Stmt> parseProgram();
+
+    Stmt parseAssignment();
+
+    bool isAssignment() const;
+
+    Expr parseBlock();
 };
 
 
