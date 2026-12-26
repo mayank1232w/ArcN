@@ -122,6 +122,7 @@ std::vector<TokenType> Lexer::tokenize() {
             case ',': single(Token::TT_COMMA); break;
             case ';': single(Token::TT_SEMICOLON); break;
             case '.': single(Token::TT_PERIOD); break;
+            case '!': single(Token::TT_NOT); break;
 
             case ':': one_or_two(':', Token::TT_COLON, Token::TT_DOUBLE_COLON); break;
             case '=': one_or_two('=', Token::TT_EQUAL, Token::TT_DOUBLE_EQUAL); break;

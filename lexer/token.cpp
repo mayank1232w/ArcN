@@ -37,6 +37,7 @@ std::string token_name(const Token type) {
         case Token::TT_LESS_EQUAL: return "TT_LESS_EQUAL";
         case Token::TT_ARROW: return "TT_ARROW";
         case Token::TT_EOF: return "TT_EOF";
+        case Token::TT_NOT: return "TT_NOT";
     }
     return "UNKNOWN";
 }

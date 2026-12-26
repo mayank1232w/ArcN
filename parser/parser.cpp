@@ -77,6 +77,12 @@ Expr Parser::parsePrimary() {
         return Expr{CallExpr{value, std::move(args)}};
     }
 
+    if (match(Token::TT_STRING_LITERAL)) {
+        const std::string value = current().value;
+        advance();
+        return Expr{StringLiteral{value}};
+    }
+
     if (match(Token::TT_LPAREN)) {
         advance();
         Expr expr = parseExpression();
@@ -87,12 +93,22 @@ Expr Parser::parsePrimary() {
     throw std::runtime_error("Expected a value, got '" + current().value + "'");
 }
 
+Expr Parser::parseUnary() {
+    if (match(Token::TT_NOT) || match(Token::TT_MINUS)) {
+        const Token op = current().type;
+        advance();
+        return Expr{UnaryExpr{op, std::make_unique<Expr>(parseUnary())}};
+    }
+
+    return parsePrimary();
+}
+
 Expr Parser::parseTerm() {
-    Expr left = parsePrimary();
+    Expr left = parseUnary();
     while (match(Token::TT_STAR) || match(Token::TT_SLASH) || match(Token::TT_MOD)) {
         const Token op = current().type;
         advance();
-        left = makeBinary(std::move(left), op, parsePrimary());
+        left = makeBinary(std::move(left), op, parseUnary());
     }
 
     return left;
@@ -106,10 +122,6 @@ Expr Parser::parseExpression() {
         left = makeBinary(std::move(left), op, parseTerm());
     }
     return left;
-}
-
-Expr Parser::parseUnary() {
-
 }
 
 

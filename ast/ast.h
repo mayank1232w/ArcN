@@ -35,16 +35,29 @@ struct CallExpr {
     std::vector<Expr> args;
 };
 
-struct Expr {
-    std::variant<NumericLiteral, VariableExpr, BinaryExpr, CallExpr> node;
+struct UnaryExpr {
+    Token op;
+    std::unique_ptr<Expr> left;
 };
 
-// Prints the tree, with each level indented under its parent
+struct StringLiteral {
+    std::string value;
+};
+
+struct Expr {
+    std::variant<NumericLiteral,
+                VariableExpr,
+                BinaryExpr,
+                CallExpr,
+                UnaryExpr,
+                StringLiteral> node;
+};
+
 inline void print_parser(const Expr& expr, const int depth = 0) {
     std::cout << std::string(depth * 2, ' ');
 
-    std::visit([depth](const auto& arg) {
-        using T = std::decay_t<decltype(arg)>;
+    std::visit([depth]<typename T0>(const T0& arg) {
+        using T = std::decay_t<T0>;
         if constexpr (std::is_same_v<T, NumericLiteral>) {
             std::visit([](const auto& value) {
                 std::cout << "Number " << value << '\n';
@@ -63,6 +76,13 @@ inline void print_parser(const Expr& expr, const int depth = 0) {
             for (const auto& a : arg.args) {
                 print_parser(a, depth + 1);
             }
+        }
+        else if constexpr (std::is_same_v<T, UnaryExpr>) {
+            std::cout << "Unary " << token_name(arg.op) << '\n';
+            print_parser(*arg.left, depth + 1);
+        }
+        else if constexpr (std::is_same_v<T, StringLiteral>) {
+            std::cout << "String \"" << arg.value << "\"\n";
         }
     }, expr.node);
 }
