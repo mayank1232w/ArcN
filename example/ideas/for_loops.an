@@ -1,0 +1,9 @@
+main :: () {
+    for i in 0..10 {
+        print(i);
+    }
+
+    for name in ["ada", "alan", "grace"] {
+        print(name);
+    }
+}

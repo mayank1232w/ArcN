@@ -5,9 +5,14 @@
 #ifndef ARCN_AST_H
 #define ARCN_AST_H
 
+#include <iostream>
 #include <memory>
 #include <string>
+#include <type_traits>
 #include <variant>
+#include <vector>
+
+#include "../lexer/token.h"
 
 struct Expr;
 
@@ -25,9 +30,42 @@ struct BinaryExpr {
     Token op;
 };
 
-struct Expr {
-    std::variant<NumericLiteral, VariableExpr, BinaryExpr> node;
+struct CallExpr {
+    std::string callee;
+    std::vector<Expr> args;
 };
+
+struct Expr {
+    std::variant<NumericLiteral, VariableExpr, BinaryExpr, CallExpr> node;
+};
+
+// Prints the tree, with each level indented under its parent
+inline void print_parser(const Expr& expr, const int depth = 0) {
+    std::cout << std::string(depth * 2, ' ');
+
+    std::visit([depth](const auto& arg) {
+        using T = std::decay_t<decltype(arg)>;
+        if constexpr (std::is_same_v<T, NumericLiteral>) {
+            std::visit([](const auto& value) {
+                std::cout << "Number " << value << '\n';
+            }, arg.value);
+        }
+        else if constexpr (std::is_same_v<T, VariableExpr>) {
+            std::cout << "Variable " << arg.name << '\n';
+        }
+        else if constexpr (std::is_same_v<T, BinaryExpr>) {
+            std::cout << "Binary " << token_name(arg.op) << '\n';
+            print_parser(*arg.left, depth + 1);
+            print_parser(*arg.right, depth + 1);
+        }
+        else if constexpr (std::is_same_v<T, CallExpr>) {
+            std::cout << "Call " << arg.callee << '\n';
+            for (const auto& a : arg.args) {
+                print_parser(a, depth + 1);
+            }
+        }
+    }, expr.node);
+}
 
 int lookup(std::string name);
 

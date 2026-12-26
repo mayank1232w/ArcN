@@ -1,0 +1,13 @@
+main :: () {
+    let i = 0;
+    let sum = 0;
+
+    while i < 10 {
+        i += 1;
+        if i == 5 { continue; }
+        if sum > 30 { break; }
+        sum += i;
+    }
+
+    print(sum);
+}

@@ -1,0 +1,6 @@
+double :: (x : i32) -> i32 { x * 2 }
+add :: (x : i32, y : i32) -> i32 { x + y }
+
+main :: () {
+    5 |> double |> add(3) |> print;
+}

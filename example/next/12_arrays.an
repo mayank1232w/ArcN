@@ -1,0 +1,17 @@
+sum :: (numbers : [i32]) -> i32 {
+    let total = 0;
+    let i = 0;
+
+    while i < numbers.length {
+        total += numbers[i];
+        i += 1;
+    }
+
+    total
+}
+
+main :: () {
+    let numbers = [4, 8, 15, 16, 23, 42];
+    numbers[0] = 5;
+    print(sum(numbers));
+}

@@ -6,6 +6,7 @@
 #define ARCN_TOKEN_H
 
 #include <string>
+#include <vector>
 
 enum class Token {
     TT_IDENTIFIER,
@@ -53,5 +54,8 @@ struct TokenType {
     Token type;
     std::string value;
 };
+
+std::string token_name(Token type);
+void print_tokens(const std::vector<TokenType>& tokens);
 
 #endif //ARCN_TOKEN_H

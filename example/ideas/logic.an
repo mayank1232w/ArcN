@@ -1,0 +1,10 @@
+can_vote :: (age : i32, citizen : bool) -> bool {
+    age >= 18 && citizen
+}
+
+main :: () {
+    let ready = true;
+    if !ready || 1 != 2 {
+        print(can_vote(20, true));
+    }
+}

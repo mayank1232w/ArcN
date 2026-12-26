@@ -1,0 +1,1 @@
+max(min(a, b), clamp(x * 2, 0, limit()))

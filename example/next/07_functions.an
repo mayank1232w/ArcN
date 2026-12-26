@@ -1,0 +1,13 @@
+add :: (x : i32, y : i32) -> i32 {
+    x + y
+}
+
+greet :: (name : string) {
+    print("Hello");
+    print(name);
+}
+
+main :: () {
+    greet("percy");
+    print(add(12, 12));
+}

@@ -7,6 +7,7 @@ add_executable(ArcN main.cpp
         lexer/lexer.cpp
         lexer/lexer.h
         lexer/token.h
+        lexer/token.cpp
         parser/parser.cpp
         parser/parser.h
         ast/ast.h)

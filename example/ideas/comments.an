@@ -1,0 +1,8 @@
+// A line comment
+add :: (x : i32, y : i32) -> i32 {
+    x + y // a comment after code
+}
+
+/* A block comment,
+   over several lines */
+main :: () { print(add(1, 2)); }

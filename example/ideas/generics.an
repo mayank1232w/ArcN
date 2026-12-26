@@ -1,0 +1,13 @@
+Pair :: struct<A, B> {
+    first : A,
+    second : B,
+}
+
+swap :: <A, B>(p : Pair<A, B>) -> Pair<B, A> {
+    Pair { first: p.second, second: p.first }
+}
+
+main :: () {
+    let p = swap(Pair { first: 1, second: "one" });
+    print(p.first);
+}

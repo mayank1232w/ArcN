@@ -1,0 +1,6 @@
+let area = {
+    let w = 4;
+    let h = 5;
+    w * h
+};
+print(area);

@@ -1,0 +1,11 @@
+apply :: (f : (i32) -> i32, value : i32) -> i32 {
+    f(value)
+}
+
+double :: (x : i32) -> i32 { x * 2 }
+
+main :: () {
+    let square = (x : i32) -> i32 { x * x };
+    print(apply(double, 21));
+    print(apply(square, 5));
+}

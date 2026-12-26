@@ -1,0 +1,6 @@
+main :: () {
+    let fixed = 10;
+    let mut counter = 0;
+    counter += fixed;
+    print(counter);
+}

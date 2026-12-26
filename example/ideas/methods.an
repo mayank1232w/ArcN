@@ -1,0 +1,14 @@
+Counter :: struct {
+    value : i32,
+
+    increment :: (self) {
+        self.value += 1;
+    }
+}
+
+main :: () {
+    let c = Counter { value: 0 };
+    c.increment();
+    c.increment();
+    print(c.value);
+}

@@ -57,7 +57,24 @@ Expr Parser::parsePrimary() {
         const std::string value = current().value;
         advance();
 
-        return Expr{VariableExpr{value}};
+        if (!match(Token::TT_LPAREN)) {
+            return Expr{VariableExpr{value}};
+        }
+
+        advance();
+
+        std::vector<Expr> args;
+        if (!match(Token::TT_RPAREN)) {
+            args.push_back(parseExpression());
+            while (match(Token::TT_COMMA)) {
+                advance();
+                args.push_back(parseExpression());
+            }
+        }
+
+        expect(Token::TT_RPAREN, "')'");
+
+        return Expr{CallExpr{value, std::move(args)}};
     }
 
     if (match(Token::TT_LPAREN)) {
@@ -90,3 +107,29 @@ Expr Parser::parseExpression() {
     }
     return left;
 }
+
+Expr Parser::parseUnary() {
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
