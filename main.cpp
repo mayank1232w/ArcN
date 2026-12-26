@@ -5,7 +5,7 @@
 #include "parser/parser.h"
 
 int main(const int argc, char** argv) {
-    Lexer lexer(argc > 1 ? argv[1] : ARCN_SOURCE_DIR "/example/next/02_strings_done.an");
+    Lexer lexer(argc > 1 ? argv[1] : ARCN_SOURCE_DIR "/example/next/03_comparisons.an");
     const std::vector<TokenType> tokens = lexer.tokenize();
 
 

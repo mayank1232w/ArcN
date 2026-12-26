@@ -39,6 +39,7 @@ static Expr makeBinary(Expr left, const Token op, Expr right) {
 }
 
 Expr Parser::parsePrimary() {
+    // Numbers are parsed here
     if (match(Token::TT_NUMBER_LITERAL)) {
         const std::string value = current().value;
         advance();
@@ -53,6 +54,8 @@ Expr Parser::parsePrimary() {
             NumericLiteral{std::stoi(value)}
         };
     }
+
+    // Identifiers and function calls are parsed here
     if (match(Token::TT_IDENTIFIER)) {
         const std::string value = current().value;
         advance();
@@ -76,13 +79,14 @@ Expr Parser::parsePrimary() {
 
         return Expr{CallExpr{value, std::move(args)}};
     }
-
+    // String literals are parsed here
     if (match(Token::TT_STRING_LITERAL)) {
         const std::string value = current().value;
         advance();
         return Expr{StringLiteral{value}};
     }
 
+    // Parenthesized expression are parsed here
     if (match(Token::TT_LPAREN)) {
         advance();
         Expr expr = parseExpression();
@@ -114,7 +118,7 @@ Expr Parser::parseTerm() {
     return left;
 }
 
-Expr Parser::parseExpression() {
+Expr Parser::parseAdditive() {
     Expr left = parseTerm();
     while (match(Token::TT_MINUS) || match(Token::TT_PLUS)) {
         const Token op = current().type;
@@ -124,7 +128,32 @@ Expr Parser::parseExpression() {
     return left;
 }
 
+Expr Parser::parseComparison() {
+    Expr left = parseAdditive();
+    if (match(Token::TT_LESS) || match(Token::TT_GREATER)
+        || match(Token::TT_LESS_EQUAL) || match(Token::TT_GREATER_EQUAL)) {
+        const Token op = current().type;
+        advance();
+        left = makeBinary(std::move(left), op, parseAdditive());
+        return left;
+    }
+    return left;
+}
 
+Expr Parser::parseEquality() {
+    Expr left = parseComparison();
+    if (match(Token::TT_DOUBLE_EQUAL) || match(Token::TT_NOT_EQUAL)) {
+        const Token op = current().type;
+        advance();
+        left = makeBinary(std::move(left), op, parseComparison());
+        return left;
+    }
+    return left;
+}
+
+Expr Parser::parseExpression() {
+    return parseEquality();
+}
 
 
 

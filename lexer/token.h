@@ -38,6 +38,7 @@ enum class Token {
     TT_MOD,
     TT_MOD_EQUAL,
     TT_NOT,
+    TT_NOT_EQUAL,
 
     TT_EQUAL,
     TT_DOUBLE_EQUAL,

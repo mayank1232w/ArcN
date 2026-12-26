@@ -21,8 +21,13 @@ struct Parser {
 
     Expr parsePrimary();
     Expr parseTerm();
-    Expr parseExpression();
+    Expr parseAdditive();
     Expr parseUnary();
+
+    Expr parseComparison();
+    Expr parseEquality();
+
+    Expr parseExpression();
 };
 
 
