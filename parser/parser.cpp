@@ -85,6 +85,10 @@ Expr Parser::parsePrimary() {
         return Expr{StringLiteral{value}};
     }
 
+    if (match(Token::TT_IF)) {
+        return parseIfExpression();
+    }
+
     // Parenthesized expression are parsed here
     if (match(Token::TT_LPAREN)) {
         advance();
@@ -195,6 +199,12 @@ bool Parser::isAssignment() const {
         && (peek().type == Token::TT_EQUAL || compoundOp(peek().type));
 }
 
+// An if or a block already ends in '}', so the ';' after it is optional
+static bool endsWithBlock(const Expr& expr) {
+    return std::holds_alternative<IfExpr>(expr.node)
+        || std::holds_alternative<BlockExpr>(expr.node);
+}
+
 Stmt Parser::parseStatement() {
     if (match(Token::TT_LET)) {
         Stmt letStmt = parseLet();
@@ -205,8 +215,16 @@ Stmt Parser::parseStatement() {
         return parseAssignment();
     }
 
+    if (match(Token::TT_IDENTIFIER) && peek().type == Token::TT_DOUBLE_COLON) {
+        return parseFunction();
+    }
+
     Expr expr = parseExpression();
-    expect(Token::TT_SEMICOLON, ";");
+    if (match(Token::TT_SEMICOLON)) {
+        advance();
+    } else if (!endsWithBlock(expr)) {
+        throw std::runtime_error("Expected ';'");
+    }
     return Stmt{ExprStmt{std::move(expr)}};
 }
 
@@ -255,6 +273,8 @@ Expr Parser::parseBlock() {
         if (match(Token::TT_SEMICOLON)) {
             advance();
             block.push_back(Stmt{ExprStmt{std::move(expr)}});
+        } else if (endsWithBlock(expr) && !match(Token::TT_RBRACE)) {
+            block.push_back(Stmt{ExprStmt{std::move(expr)}});
         } else {
             result = std::make_unique<Expr>(std::move(expr));
             break;
@@ -264,3 +284,68 @@ Expr Parser::parseBlock() {
     expect(Token::TT_RBRACE, "'}'");
     return Expr{BlockExpr{std::move(block), std::move(result)}};
 }
+
+std::vector<Param> Parser::parseParam() {
+    std::vector<Param> param;
+    if (match(Token::TT_RPAREN)) {
+        return param;
+    }
+
+    while (true) {
+        const std::string name = current().value;
+
+        expect(Token::TT_IDENTIFIER, "a name");
+        expect(Token::TT_COLON, "':'");
+
+        const std::string type = current().value;
+        expect(Token::TT_IDENTIFIER, "a type after ':'");
+
+        param.push_back({name, type});
+
+        if (!match(Token::TT_COMMA)) {
+            break;
+        }
+        advance();
+    }
+    return param;
+}
+
+Stmt Parser::parseFunction() {
+    const std::string name = current().value;
+
+    expect(Token::TT_IDENTIFIER, "a function name");
+    expect(Token::TT_DOUBLE_COLON, "'::'");
+
+    expect(Token::TT_LPAREN, "'('");
+    std::vector<Param> params = parseParam();
+    expect(Token::TT_RPAREN, "')'");
+
+    std::optional<std::string> type = std::nullopt;
+
+    if (match(Token::TT_ARROW)) {
+        advance();
+        type = current().value;
+        expect(Token::TT_IDENTIFIER, "a return type after '->'");
+    }
+    Expr expr = parseBlock();
+    return Stmt{FunctionStmt{name, std::move(params), type, std::move(expr)}};
+}
+
+Expr Parser::parseIfExpression() {
+    expect(Token::TT_IF, "if keyword");
+    Expr condition = parseExpression();
+    Expr ifBody = parseBlock();
+    if (!match(Token::TT_ELSE)) {
+        return Expr{IfExpr{std::make_unique<Expr>(std::move(condition)), std::make_unique<Expr>(std::move(ifBody))}};
+    }
+    expect(Token::TT_ELSE, "else");
+    Expr elseBody = match(Token::TT_IF) ? parseIfExpression() : parseBlock();
+    return Expr{IfExpr{std::make_unique<Expr>(std::move(condition)),
+        std::make_unique<Expr>(std::move(ifBody)), std::make_unique<Expr>(std::move(elseBody))}};
+}
+
+
+
+
+
+

@@ -40,6 +40,12 @@ struct Parser {
     bool isAssignment() const;
 
     Expr parseBlock();
+
+    std::vector<Param> parseParam();
+
+    Stmt parseFunction();
+
+    Expr parseIfExpression();
 };
 
 

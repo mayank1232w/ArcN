@@ -40,6 +40,8 @@ std::string token_name(const Token type) {
         case Token::TT_NOT: return "TT_NOT";
         case Token::TT_NOT_EQUAL: return "TT_NOTEQUAL";
         case Token::TT_LET: return "TT_LET";
+        case Token::TT_ELSE: return "TT_ELSE";
+        case Token::TT_IF: return "TT_IF";
     }
     return "UNKNOWN";
 }

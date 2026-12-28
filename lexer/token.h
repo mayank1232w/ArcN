@@ -49,8 +49,11 @@ enum class Token {
 
     TT_ARROW,
 
-    TT_EOF,
-    TT_LET
+    TT_LET,
+    TT_IF,
+    TT_ELSE,
+
+    TT_EOF
 };
 
 struct TokenType {

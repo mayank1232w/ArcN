@@ -50,6 +50,12 @@ struct BlockExpr {
     std::optional<std::unique_ptr<Expr>> expr;
 };
 
+struct IfExpr {
+    std::unique_ptr<Expr> condition;
+    std::unique_ptr<Expr> thenBranch;
+    std::unique_ptr<Expr> elseBranch;
+};
+
 struct Expr {
     std::variant<NumericLiteral,
                 VariableExpr,
@@ -57,7 +63,8 @@ struct Expr {
                 CallExpr,
                 UnaryExpr,
                 StringLiteral,
-                BlockExpr> node;
+                BlockExpr,
+                IfExpr> node;
 };
 
 struct LetStmt {
@@ -75,10 +82,23 @@ struct AssignStmt {
     Expr expr;
 };
 
+struct Param {
+    std::string name;
+    std::string type;
+};
+
+struct FunctionStmt {
+    std::string name;
+    std::vector<Param> params;
+    std::optional<std::string> type = std::nullopt;
+    Expr expr;
+};
+
 struct Stmt {
     std::variant<LetStmt,
                 ExprStmt,
-                AssignStmt> node;
+                AssignStmt,
+                FunctionStmt> node;
 };
 
 inline void print_stmt(const Stmt& stmt, int depth = 0);
@@ -124,6 +144,15 @@ inline void print_parser(const Expr& expr, const int depth = 0) {
                 print_parser(**arg.expr, depth + 2);
             }
         }
+        else if constexpr (std::is_same_v<T, IfExpr>) {
+           std::cout << "If\n";
+            print_parser(*arg.condition, depth + 1);
+            print_parser(*arg.thenBranch, depth + 1);
+            if (arg.elseBranch) {
+                std::cout << std::string(depth * 2, ' ') << "Else\n";
+                print_parser(*arg.elseBranch, depth + 1);
+            }
+        }
     }, expr.node);
 }
 
@@ -140,6 +169,14 @@ inline void print_stmt(const Stmt& stmt, const int depth) {
         }
         else if constexpr (std::is_same_v<T, AssignStmt>) {
             std::cout << pad << "Assign " << s.name << '\n';
+        }
+        else if constexpr (std::is_same_v<T, FunctionStmt>) {
+            std::cout << pad << "Function " << s.name << '\n';
+            if (s.type) std::cout << " -> " << *s.type;
+            std::cout << '\n';
+            for (const Param& param : s.params) {
+                std::cout << pad << "Param " << param.name << ":"  << param.type << '\n';
+            }
         }
         print_parser(s.expr, depth + 1);
     }, stmt.node);
