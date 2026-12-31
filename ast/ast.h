@@ -94,11 +94,27 @@ struct FunctionStmt {
     Expr expr;
 };
 
+struct WhileStmt {
+    Expr condition;
+    Expr body;
+};
+
+struct BreakStmt {};
+struct ContinueStmt {};
+
+struct ReturnStmt {
+    std::optional<Expr> value;
+};
+
 struct Stmt {
     std::variant<LetStmt,
                 ExprStmt,
                 AssignStmt,
-                FunctionStmt> node;
+                FunctionStmt,
+                WhileStmt,
+                BreakStmt,
+                ContinueStmt,
+                ReturnStmt> node;
 };
 
 inline void print_stmt(const Stmt& stmt, int depth = 0);
@@ -171,14 +187,33 @@ inline void print_stmt(const Stmt& stmt, const int depth) {
             std::cout << pad << "Assign " << s.name << '\n';
         }
         else if constexpr (std::is_same_v<T, FunctionStmt>) {
-            std::cout << pad << "Function " << s.name << '\n';
+            std::cout << pad << "Function " << s.name;
             if (s.type) std::cout << " -> " << *s.type;
             std::cout << '\n';
             for (const Param& param : s.params) {
                 std::cout << pad << "Param " << param.name << ":"  << param.type << '\n';
             }
         }
-        print_parser(s.expr, depth + 1);
+        else if constexpr (std::is_same_v<T, WhileStmt>) {
+            std::cout << pad << "While "<< '\n';
+            print_parser(s.condition, depth + 1);
+            print_parser(s.body, depth + 1);
+        }
+        else if constexpr (std::is_same_v<T, ContinueStmt>) {
+            std::cout << pad << "Continue " << '\n';
+        }
+        else if constexpr (std::is_same_v<T, ReturnStmt>) {
+            std::cout << pad << "Return " << '\n';
+            if (s.value) print_parser(*s.value, depth + 1);
+        }
+
+        else if constexpr (std::is_same_v<T, BreakStmt>) {
+            std::cout << pad << "Break " << '\n';
+        }
+
+        if constexpr (requires {s.expr; }) {
+            print_parser(s.expr, depth + 1);
+        }
     }, stmt.node);
 }
 

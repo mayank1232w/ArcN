@@ -219,6 +219,21 @@ Stmt Parser::parseStatement() {
         return parseFunction();
     }
 
+    if (match(Token::TT_WHILE)) return parseWhile();
+    if (match(Token::TT_RETURN)) return parseReturn();
+
+    if (match(Token::TT_BREAK)) {
+        advance();
+        expect(Token::TT_SEMICOLON, "';'");
+        return Stmt{BreakStmt{}};
+    }
+
+    if (match(Token::TT_CONTINUE)) {
+        advance();
+        expect(Token::TT_SEMICOLON, "';'");
+        return Stmt{ContinueStmt{}};
+    }
+
     Expr expr = parseExpression();
     if (match(Token::TT_SEMICOLON)) {
         advance();
@@ -257,6 +272,10 @@ Stmt Parser::parseAssignment() {
     return Stmt{AssignStmt{name, std::move(expr)}};
 }
 
+bool Parser::startsStatement() const {
+    return match(Token::TT_LET) || match(Token::TT_WHILE) || match(Token::TT_BREAK)
+            || match(Token::TT_CONTINUE) || match(Token::TT_RETURN) ||isAssignment();
+}
 
 Expr Parser::parseBlock() {
     expect(Token::TT_LBRACE, "'{'");
@@ -264,7 +283,7 @@ Expr Parser::parseBlock() {
     std::unique_ptr<Expr> result;
 
     while (!match(Token::TT_RBRACE) && !match(Token::TT_EOF)) {
-        if (match(Token::TT_LET) || isAssignment()) {
+        if (startsStatement()) {
             block.push_back(parseStatement());
             continue;
         }
@@ -344,8 +363,24 @@ Expr Parser::parseIfExpression() {
         std::make_unique<Expr>(std::move(ifBody)), std::make_unique<Expr>(std::move(elseBody))}};
 }
 
+Stmt Parser::parseWhile() {
+    expect(Token::TT_WHILE, "while keyword");
+    Expr condition = parseExpression();
+    Expr body = parseBlock();
 
+    return Stmt{WhileStmt{std::move(condition), std::move(body)}};
+}
 
+Stmt Parser::parseReturn() {
+    expect(Token::TT_RETURN, "return value");
+    if (match(Token::TT_SEMICOLON)) {
+        advance();
+        return Stmt{ReturnStmt{}};
+    }
+    Expr expr = parseExpression();
+    expect(Token::TT_SEMICOLON, "';'");
+    return Stmt{ReturnStmt{std::move(expr)}};
+}
 
 
 

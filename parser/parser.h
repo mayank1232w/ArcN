@@ -37,7 +37,9 @@ struct Parser {
 
     Stmt parseAssignment();
 
-    bool isAssignment() const;
+    [[nodiscard]] bool startsStatement() const;
+
+    [[nodiscard]] bool isAssignment() const;
 
     Expr parseBlock();
 
@@ -46,6 +48,10 @@ struct Parser {
     Stmt parseFunction();
 
     Expr parseIfExpression();
+
+    Stmt parseWhile();
+
+    Stmt parseReturn();
 };
 
 

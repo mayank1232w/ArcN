@@ -52,6 +52,10 @@ enum class Token {
     TT_LET,
     TT_IF,
     TT_ELSE,
+    TT_WHILE,
+    TT_BREAK,
+    TT_CONTINUE,
+    TT_RETURN,
 
     TT_EOF
 };

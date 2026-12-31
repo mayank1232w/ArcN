@@ -60,6 +60,18 @@ TokenType Lexer::lex_identifier() {
     if (value == "else") {
         return create_simple_token(Token::TT_ELSE, value);
     }
+    if (value == "while") {
+        return create_simple_token(Token::TT_WHILE, value);
+    }
+    if (value == "break") {
+        return create_simple_token(Token::TT_BREAK, value);
+    }
+    if (value == "continue") {
+        return create_simple_token(Token::TT_CONTINUE, value);
+    }
+    if (value == "return") {
+        return create_simple_token(Token::TT_RETURN, value);
+    }
 
     return create_simple_token(Token::TT_IDENTIFIER, value);
 }

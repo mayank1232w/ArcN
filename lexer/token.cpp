@@ -42,6 +42,10 @@ std::string token_name(const Token type) {
         case Token::TT_LET: return "TT_LET";
         case Token::TT_ELSE: return "TT_ELSE";
         case Token::TT_IF: return "TT_IF";
+        case Token::TT_WHILE: return "TT_WHILE";
+        case Token::TT_BREAK: return "TT_BREAK";
+        case Token::TT_CONTINUE: return "TT_CONTINUE";
+        case Token::TT_RETURN: return "TT_RETURN";
     }
     return "UNKNOWN";
 }
